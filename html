@@ -1,0 +1,611 @@
+<style>
+  /* =========================================
+     DARK THEME (2KHub Style Vibe)
+     ========================================= */
+  :root {
+    --bg-main: #0f0f11;
+    --bg-card: #1a1a1d;
+    --bg-input: #26262b;
+    --accent: #228B22;
+    --text-main: #ffffff;
+    --text-muted: #8d99ae;
+    --border: #333338;
+    --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    --radius: 4px;
+
+    /* =========================================
+       BUTTON FARBEN (Hier kannst du alles anpassen!)
+       ========================================= */
+       
+    /* 1. Button: + NEUES MATCH HINZUFÜGEN */
+    --btn-add-bg: #FFFFFF;          /* Hintergrundfarbe */
+    --btn-add-text: #000000;        /* Schriftfarbe */
+    --btn-add-hover: #1e781e;       /* Hintergrundfarbe beim Drüberfahren (Hover) */
+
+    /* 2. Button: ALS PDF SPEICHERN / DRUCKEN */
+    --btn-print-bg: #FFFFFF;        /* Hintergrundfarbe */
+    --btn-print-text: #000000;      /* Schriftfarbe */
+    --btn-print-hover: #1e781e;     /* Hintergrundfarbe beim Drüberfahren (Hover) */
+
+    /* 3. Button: X Entfernen */
+    --btn-remove-bg: #FFFFFF;   /* Hintergrundfarbe (transparent = durchsichtig) */
+    --btn-remove-text: #000000;     /* Schriftfarbe */
+    --btn-remove-border: #333338;   /* Rahmenfarbe */
+    
+    --btn-remove-hover-bg: #A80000; /* Hintergrund beim Drüberfahren */
+    --btn-remove-hover-text: #FFFFFF;              /* Schriftfarbe beim Drüberfahren */
+    --btn-remove-hover-border: #FFFFFF;            /* Rahmenfarbe beim Drüberfahren */
+  }
+
+  body {
+    font-family: var(--font-main);
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    margin: 0;
+    padding: 20px;
+  }
+
+  .app-container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .app-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .app-header h1 {
+    font-size: 2.5rem;
+    text-transform: uppercase;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin: 0;
+    color: #fff;
+    text-shadow: 2px 2px 0px var(--accent);
+  }
+  .app-header p {
+    color: var(--text-muted);
+    margin-top: 5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.9rem;
+  }
+
+  .card {
+    background: var(--bg-card);
+    padding: 25px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 25px;
+    box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+  }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: bold;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: var(--radius);
+    font-family: var(--font-main);
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: 0.2s;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(34, 139, 34, 0.4);
+  }
+
+  /* 100% funktionierende Hybrid-Combobox Styles */
+  .combo-wrapper {
+    display: flex;
+    width: 100%;
+    position: relative;
+  }
+  .combo-wrapper input {
+    flex: 1;
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: none;
+  }
+  .combo-wrapper select {
+    width: 45px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    padding: 0;
+    cursor: pointer;
+    background-image: url('data:image/svg+xml;utf8,<svg fill="%238d99ae" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+    background-repeat: no-repeat;
+    background-position: center;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+  }
+  .combo-wrapper select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: none;
+  }
+  .combo-wrapper input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(34, 139, 34, 0.4);
+    z-index: 1;
+  }
+
+  /* Grid für Event-Infos */
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+  }
+
+  /* Grid exakt für 3 Spalten (Match-Art, Stipulation, Titel) */
+  .match-input-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+  }
+
+  /* =========================================
+     BUTTON STYLING BASICS
+     ========================================= */
+  .btn {
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: 0.2s;
+    font-size: 0.9rem;
+  }
+  .btn:active { transform: scale(0.98); }
+
+  /* Styling für: + NEUES MATCH HINZUFÜGEN */
+  .btn-add {
+    background: var(--btn-add-bg);
+    color: var(--btn-add-text);
+    width: 100%;
+    font-size: 1.1rem;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+  .btn-add:hover { background: var(--btn-add-hover); }
+
+  /* Styling für: ALS PDF SPEICHERN */
+  .btn-print {
+    background: var(--btn-print-bg);
+    color: var(--btn-print-text);
+    width: 100%;
+    font-size: 1.1rem;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  }
+  .btn-print:hover { background: var(--btn-print-hover); }
+
+  /* Styling für: X Entfernen */
+  .btn-danger {
+    background: var(--btn-remove-bg);
+    color: var(--btn-remove-text);
+    border: 1px solid var(--btn-remove-border);
+    padding: 8px 12px;
+    font-size: 0.8rem;
+  }
+  .btn-danger:hover {
+    background: var(--btn-remove-hover-bg);
+    color: var(--btn-remove-hover-text);
+    border-color: var(--btn-remove-hover-border);
+  }
+
+  /* Grid für die Action-Buttons unter den Matches */
+  .action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 10px;
+  }
+
+  .match-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .match-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-style: italic;
+  }
+
+  /* Visuelle Darstellung der Wrestler */
+  .visual-match-layout {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 25px;
+    background: #151518;
+    padding: 20px;
+    border-radius: var(--radius);
+    border: 1px solid #222;
+  }
+
+  .team-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    min-width: 150px;
+  }
+
+  .vs-badge {
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--accent);
+    font-style: italic;
+    padding: 0 10px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  @media (max-width: 768px) {
+    .match-input-grid { grid-template-columns: 1fr; } 
+    .visual-match-layout { flex-direction: column; }
+    .team-block { width: 100%; }
+    .vs-badge { padding: 10px 0; }
+    .action-buttons { grid-template-columns: 1fr; }
+  }
+
+  /* =========================================
+     PRINT BEREICH
+     ========================================= */
+  .print-container { display: none; width: 100%; }
+
+  @media print {
+    @page { margin: 1cm; size: A4; }
+    body { background: white; color: black; padding: 0; font-family: 'Times New Roman', Times, serif; }
+    .no-print { display: none !important; }
+    .print-container { display: table; }
+
+    .print-header-content { text-align: center; border-bottom: 2px solid black; padding-bottom: 15px; margin-bottom: 30px; }
+    .print-header-title { font-size: 24px; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+    .print-header-sub { font-size: 14px; }
+    .print-footer-content { text-align: center; border-top: 1px solid #ccc; padding-top: 10px; margin-top: 30px; font-size: 10px; color: #555; }
+
+    .print-match { break-inside: avoid; page-break-inside: avoid; text-align: center; margin-bottom: 40px; }
+    .print-match-type { font-weight: bold; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; color: #555; }
+    .print-title-text { font-weight: bold; font-size: 18px; text-transform: uppercase; margin-bottom: 5px; }
+    .print-stipulation { font-style: italic; font-size: 14px; color: #444; margin-bottom: 15px; }
+    .print-wrestlers { font-size: 20px; font-weight: bold; line-height: 1.4; margin-top: 5px; }
+    .print-vs { font-size: 14px; color: #555; margin: 0 10px; font-weight: normal; font-style: italic; }
+  }
+</style>
+
+<div class="app-container no-print">
+  <div class="app-header">
+  </div>
+  
+  <div class="card">
+    <div class="input-grid">
+      <div><label>Show-Name</label><input type="text" class="show-input" id="ui-show-name" placeholder=""></div>
+      <div><label>Promotion</label><input type="text" class="show-input" id="ui-promotion" placeholder=""></div>
+      <div><label>Ort</label><input type="text" class="show-input" id="ui-location" placeholder=""></div>
+      <div><label>Doors Open (Einlass)</label><input type="text" class="show-input" id="ui-call-time" placeholder=""></div>
+      <div><label>Bell Time (Beginn)</label><input type="text" class="show-input" id="ui-bell-time" placeholder=""></div>
+    </div>
+  </div>
+
+  <div id="matches-wrapper"></div>
+  
+  <div class="action-buttons">
+    <button id="btn-add-match" class="btn btn-add">+ NEUES MATCH HINZUFÜGEN</button>
+    <button id="btn-print-pdf" class="btn btn-print">💾 ALS PDF SPEICHERN / DRUCKEN 🖨️</button>
+  </div>
+</div>
+
+<table class="print-container">
+  <thead>
+    <tr>
+      <td>
+        <div class="print-header-content">
+          <div class="print-header-title">
+            <span id="print-show-name">Show-Name</span> - <span id="print-promotion">Promotion</span>
+          </div>
+          <div class="print-header-sub">
+            Ort: <span id="print-location">--</span> | Doors: <span id="print-call-time">--</span> | Bell: <span id="print-bell-time">--</span>
+          </div>
+        </div>
+      </td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><div id="print-matches-wrapper"></div></td></tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <td>
+        <div class="print-footer-content">
+          GMS Matchcard Builder Powered by Green Monkey Sport®<br>
+          Thank you for choosing our tool. | All Rights Reserved. | Version 1.0
+        </div>
+      </td>
+    </tr>
+  </tfoot>
+</table>
+
+<script>
+  let matchesData = [];
+
+  const stipulationsList = [
+    'Normal Match', '2 out of 3 Falls', 'Ambulance Match', 'Backstage Brawl',
+    'Battle Royal', 'Buried Alive Match', 'Career on the Line', 'Career vs. Titel',
+    'Career vs. Mask', 'Casket Match', 'Chairs Match', 'Championship Scramble',
+    'Elimination Chamber', 'Enclosed Environments', 'Extreme Rules', 'Falls Count Anywhere',
+    'First Blood', 'Gauntlet Match', 'Hair vs. Career', 'Hair vs. Mask',
+    'Hell in a Cell', 'I Quit Match', 'Inferno Match', 'Iron Man Match 15 min',
+    'Iron Man Match 30 min', 'Iron Man Match 60 min', 'Ladder Match', 'Last Man Standing',
+    'Lumberjack Match', 'Mask vs. Mask', 'No Disqualification', 'No Holds Barred',
+    'Royal Rumble', 'Special Guest Referee', 'Steel Cage Match', 'Submission Match',
+    'Table Match', 'TLC Match'
+  ];
+
+  const stipOptionsHTML = stipulationsList.map(stip => `<option value="${stip}">${stip}</option>`).join('');
+
+  function generateId() {
+    return 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+  }
+
+  function getTeamConfig(type) {
+    switch(type) {
+      case '1 vs 1': return [1, 1];
+      case '2 vs 2 (Tag Team)': return [2, 2];
+      case 'Triple Threat': return [1, 1, 1];
+      case 'Fatal 4-Way': return [1, 1, 1, 1];
+      case '5-Way': return [1, 1, 1, 1, 1];
+      case '6-Way': return [1, 1, 1, 1, 1, 1];
+      case 'Handicap 1 on 2': return [1, 2];
+      case 'Handicap 1 on 3': return [1, 3];
+      case 'Handicap 2 on 3': return [2, 3];
+      case '3 vs 3 (6-Man Tag)': return [3, 3];
+      case '4 vs 4 (8-Man Tag)': return [4, 4];
+      default: return [1, 1];
+    }
+  }
+
+  function addMatch() {
+    matchesData.push({
+      id: generateId(),
+      type: '1 vs 1',
+      title: '', 
+      stipulation: 'Normal Match', 
+      wrestlers: ['', '']
+    });
+    renderUI();
+    updatePrint();
+  }
+
+  function removeMatch(id) {
+    matchesData = matchesData.filter(m => m.id !== id);
+    renderUI();
+    updatePrint();
+  }
+
+  function updateMatchType(id, newType) {
+    const match = matchesData.find(m => m.id === id);
+    if (!match) return;
+    match.type = newType;
+    
+    const teamConfig = getTeamConfig(newType);
+    const needed = teamConfig.reduce((sum, current) => sum + current, 0);
+
+    while (match.wrestlers.length < needed) match.wrestlers.push('');
+    if (match.wrestlers.length > needed) match.wrestlers = match.wrestlers.slice(0, needed);
+    
+    renderUI();
+    updatePrint();
+  }
+
+  function updateTitle(id, value) {
+    const match = matchesData.find(m => m.id === id);
+    if (match) match.title = value;
+    updatePrint();
+  }
+
+  function updateStipulation(id, value) {
+    const match = matchesData.find(m => m.id === id);
+    if (match) match.stipulation = value;
+    updatePrint();
+  }
+
+  function updateWrestlerName(matchId, wIndex, value) {
+    const match = matchesData.find(m => m.id === matchId);
+    if (match) match.wrestlers[wIndex] = value;
+    updatePrint();
+  }
+
+  function createInputHtml(matchId, index, value) {
+    return `<input type="text" class="wrestler-input" data-match-id="${matchId}" data-windex="${index}" placeholder="Wrestler ${index + 1}" value="${value}">`;
+  }
+
+  function renderUI() {
+    const wrapper = document.getElementById('matches-wrapper');
+    if (!wrapper) return;
+    wrapper.innerHTML = '';
+
+    matchesData.forEach((match, index) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      
+      let html = `
+        <div class="match-header">
+          <h3>Match ${index + 1}</h3>
+          <button class="btn btn-danger btn-remove-match" data-match-id="${match.id}">❌ DELETE (Entfernen)</button>
+        </div>
+        
+        <div class="match-input-grid">
+          <div>
+            <label>Match-Art</label>
+            <select class="match-type-select" data-match-id="${match.id}">
+              <option value="1 vs 1" ${match.type === '1 vs 1' ? 'selected' : ''}>1 vs 1</option>
+              <option value="2 vs 2 (Tag Team)" ${match.type === '2 vs 2 (Tag Team)' ? 'selected' : ''}>2 vs 2 (Tag Team)</option>
+              <option value="Triple Threat" ${match.type === 'Triple Threat' ? 'selected' : ''}>Triple Threat</option>
+              <option value="Fatal 4-Way" ${match.type === 'Fatal 4-Way' ? 'selected' : ''}>Fatal 4-Way</option>
+              <option value="5-Way" ${match.type === '5-Way' ? 'selected' : ''}>5-Way</option>
+              <option value="6-Way" ${match.type === '6-Way' ? 'selected' : ''}>6-Way</option>
+              <option value="Handicap 1 on 2" ${match.type === 'Handicap 1 on 2' ? 'selected' : ''}>Handicap 1 on 2</option>
+              <option value="Handicap 1 on 3" ${match.type === 'Handicap 1 on 3' ? 'selected' : ''}>Handicap 1 on 3</option>
+              <option value="Handicap 2 on 3" ${match.type === 'Handicap 2 on 3' ? 'selected' : ''}>Handicap 2 on 3</option>
+              <option value="3 vs 3 (6-Man Tag)" ${match.type === '3 vs 3 (6-Man Tag)' ? 'selected' : ''}>3 vs 3 (6-Man Tag)</option>
+              <option value="4 vs 4 (8-Man Tag)" ${match.type === '4 vs 4 (8-Man Tag)' ? 'selected' : ''}>4 vs 4 (8-Man Tag)</option>
+            </select>
+          </div>
+          <div>
+            <label>Stipulation</label>
+            <div class="combo-wrapper">
+              <input type="text" class="stipulation-input" data-match-id="${match.id}" placeholder="Tippen oder Liste nutzen..." value="${match.stipulation}">
+              <select class="stipulation-select" data-match-id="${match.id}" title="Aus Liste wählen">
+                <option value="" disabled selected></option>
+                ${stipOptionsHTML}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label>Titel</label>
+            <input type="text" class="title-input" data-match-id="${match.id}" placeholder="z.B. Heavyweight Championship" value="${match.title}">
+          </div>
+        </div>
+      `;
+
+      html += `<div class="visual-match-layout">`;
+      const config = getTeamConfig(match.type);
+      let currentIndex = 0;
+
+      config.forEach((teamSize, tIndex) => {
+        html += `<div class="team-block">`;
+        for(let i = 0; i < teamSize; i++) {
+           html += createInputHtml(match.id, currentIndex, match.wrestlers[currentIndex] || '');
+           currentIndex++;
+        }
+        html += `</div>`;
+        
+        if (tIndex < config.length - 1) {
+           html += `<div class="vs-badge">VS</div>`;
+        }
+      });
+      html += `</div>`; 
+      
+      card.innerHTML = html;
+      wrapper.appendChild(card);
+    });
+  }
+
+  function updatePrint() {
+    const showName = document.getElementById('ui-show-name');
+    if(showName) document.getElementById('print-show-name').innerText = showName.value || 'SHOW-NAME';
+    
+    const promotion = document.getElementById('ui-promotion');
+    if(promotion) document.getElementById('print-promotion').innerText = promotion.value || 'PROMOTION';
+    
+    const location = document.getElementById('ui-location');
+    if(location) document.getElementById('print-location').innerText = location.value || '--';
+    
+    const callTime = document.getElementById('ui-call-time');
+    if(callTime) document.getElementById('print-call-time').innerText = callTime.value || '--';
+    
+    const bellTime = document.getElementById('ui-bell-time');
+    if(bellTime) document.getElementById('print-bell-time').innerText = bellTime.value || '--';
+
+    const printWrapper = document.getElementById('print-matches-wrapper');
+    if (!printWrapper) return;
+    printWrapper.innerHTML = '';
+
+    matchesData.forEach(match => {
+      let printHtml = `<div class="print-match">`;
+      printHtml += `<div class="print-match-type">${match.type}</div>`;
+      
+      if (match.title && match.title.trim() !== '') {
+        printHtml += `<div class="print-title-text">${match.title}</div>`;
+      }
+
+      if (match.stipulation && match.stipulation.trim() !== '' && match.stipulation !== 'Normal Match') {
+        printHtml += `<div class="print-stipulation">${match.stipulation}</div>`;
+      }
+
+      let wNames = match.wrestlers.map(w => w.trim() !== '' ? w : 'TBA');
+      const config = getTeamConfig(match.type);
+      let teamStrings = [];
+      let currentIndex = 0;
+
+      config.forEach(teamSize => {
+        let teamMembers = wNames.slice(currentIndex, currentIndex + teamSize);
+        let teamStr = "";
+        if (teamMembers.length === 1) {
+          teamStr = teamMembers[0];
+        } else if (teamMembers.length === 2) {
+          teamStr = teamMembers.join(' & ');
+        } else {
+          let last = teamMembers.pop();
+          teamStr = teamMembers.join(', ') + ' & ' + last;
+        }
+        teamStrings.push(teamStr);
+        currentIndex += teamSize;
+      });
+
+      let vsString = teamStrings.join(' <span class="print-vs">VS</span> ');
+
+      printHtml += `<div class="print-wrestlers">${vsString}</div></div>`;
+      printWrapper.innerHTML += printHtml;
+    });
+  }
+
+  // Events
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('#btn-add-match')) {
+      addMatch();
+    } else if (e.target.closest('.btn-remove-match')) {
+      removeMatch(e.target.closest('.btn-remove-match').dataset.matchId);
+    } else if (e.target.closest('#btn-print-pdf')) {
+      updatePrint();
+      window.print();
+    }
+  });
+
+  document.addEventListener('input', function(e) {
+    if (e.target.classList.contains('title-input')) updateTitle(e.target.dataset.matchId, e.target.value);
+    else if (e.target.classList.contains('wrestler-input')) updateWrestlerName(e.target.dataset.matchId, parseInt(e.target.dataset.windex), e.target.value);
+    else if (e.target.classList.contains('stipulation-input')) updateStipulation(e.target.dataset.matchId, e.target.value);
+    else if (e.target.classList.contains('show-input')) updatePrint();
+  });
+
+  document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('match-type-select')) {
+      updateMatchType(e.target.dataset.matchId, e.target.value);
+    } 
+    else if (e.target.classList.contains('stipulation-select')) {
+      const matchId = e.target.dataset.matchId;
+      const selectedValue = e.target.value;
+      const inputField = e.target.previousElementSibling;
+      if (inputField) inputField.value = selectedValue;
+      updateStipulation(matchId, selectedValue);
+      e.target.value = "";
+    }
+  });
+
+  // Start
+  setTimeout(addMatch, 100);
+</script>
